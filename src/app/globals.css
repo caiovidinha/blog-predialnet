@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Mesmas famílias do site principal, para o blog não parecer outro produto. */
+@font-face {
+  font-family: 'Swis721';
+  src: url('/fonts/Swis721 Lt BT Light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Swis721';
+  src: url('/fonts/Swis721 BT Roman.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+html { scroll-behavior: smooth; }
+
+/* Idêntico ao body do site principal — peso, tamanho e tracking incluídos.
+   Sem isso o texto sai mais pesado e mais apertado que o do site. */
+body {
+  font-family: 'Swis721', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-weight: 300;
+  font-size: 17px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: 0.02em;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0;
+}
+
+:focus-visible { outline: 2px solid #8a0005; outline-offset: 2px; }
+
+/* ─── Corpo do artigo. O HTML vem da API já sanitizado. ─── */
+.corpo-artigo { font-weight: 300; color: #3d3838; line-height: 1.75; }
+.corpo-artigo > *:first-child { margin-top: 0; }
+.corpo-artigo p { font-size: 1.0625rem; margin: 0 0 1.15rem; max-width: 68ch; }
+.corpo-artigo h2 { font-size: 1.5rem; line-height: 1.25; letter-spacing: -0.015em; margin: 2.5rem 0 0.9rem; font-weight: 400; }
+.corpo-artigo h3 { font-size: 1.2rem; line-height: 1.3; margin: 2rem 0 0.7rem; font-weight: 400; }
+.corpo-artigo ul, .corpo-artigo ol { margin: 0 0 1.15rem; padding-left: 1.4rem; max-width: 68ch; }
+.corpo-artigo li { margin-bottom: 0.5rem; font-size: 1.0625rem; }
+.corpo-artigo li::marker { color: #8a0005; }
+.corpo-artigo a { color: #8a0005; text-decoration: underline; text-underline-offset: 3px; }
+.corpo-artigo a:hover { opacity: 0.75; }
+.corpo-artigo strong { font-weight: 600; color: #2a2626; }
+.corpo-artigo blockquote { margin: 1.75rem 0; padding: 0.25rem 0 0.25rem 1.25rem; border-left: 3px solid #8a0005; color: #666; }
+.corpo-artigo img { max-width: 100%; height: auto; border-radius: 4px; border: 1px solid #dcdcdc; margin: 1.75rem 0; }
+.corpo-artigo figure { margin: 1.75rem 0; }
+.corpo-artigo figcaption { font-size: 0.8125rem; color: #8b807b; margin-top: 0.5rem; }
+.corpo-artigo hr { border: 0; border-top: 1px solid #dcdcdc; margin: 2.5rem 0; }
+.corpo-artigo table { width: 100%; border-collapse: collapse; margin: 1.75rem 0; font-size: 0.9375rem; display: block; overflow-x: auto; }
+.corpo-artigo th, .corpo-artigo td { border: 1px solid #dcdcdc; padding: 0.6rem 0.8rem; text-align: left; }
+.corpo-artigo th { background: #f4f5f5; font-weight: 600; }
+.corpo-artigo code { background: #f4f5f5; padding: 0.15em 0.4em; border-radius: 3px; font-size: 0.9em; font-family: ui-monospace, Consolas, monospace; }
+.corpo-artigo pre { background: #f4f5f5; padding: 1rem; border-radius: 4px; overflow-x: auto; margin: 1.75rem 0; }
+.corpo-artigo pre code { background: none; padding: 0; }
+
+/* ─── Editor do painel: espelha o corpo publicado ─── */
+.painel-editor { line-height: 1.7; }
+.painel-editor p { font-size: 1rem; margin: 0 0 1rem; }
+.painel-editor h2 { font-size: 1.4rem; font-weight: 400; margin: 1.75rem 0 0.75rem; line-height: 1.25; }
+.painel-editor h3 { font-size: 1.15rem; font-weight: 400; margin: 1.5rem 0 0.6rem; }
+.painel-editor ul, .painel-editor ol { margin: 0 0 1rem; padding-left: 1.4rem; }
+.painel-editor li { margin-bottom: 0.4rem; }
+.painel-editor li::marker { color: #8a0005; }
+.painel-editor a { color: #8a0005; text-decoration: underline; }
+.painel-editor strong { font-weight: 600; }
+.painel-editor blockquote { margin: 1.25rem 0; padding-left: 1rem; border-left: 3px solid #8a0005; color: #666; }
+.painel-editor:empty::before { content: 'Escreva o artigo aqui…'; color: #b3a9a3; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
