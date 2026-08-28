@@ -31,7 +31,7 @@ const vazio = () => ({
   autor: 'Predialnet',
   corpo: '',
   capa: null,
-  capa_card: null,
+  capa_interna: null,
   destaque: false,
   status: 'rascunho',
   publicado_em: null,
@@ -513,8 +513,8 @@ function FormArtigo({ artigo, categorias, api, aoSalvar, aoVoltar, avisar }) {
 
           <div className="bg-white border border-[#dcdcdc] rounded p-4 flex flex-col gap-5">
             <CampoImagem
-              titulo="Imagem de capa — do post"
-              ajuda="Aparece no tamanho original: se a imagem for mais baixa, o topo do post fica mais baixo. Sem capa, o site gera uma ilustração por categoria — mas o compartilhamento em redes fica sem imagem própria."
+              titulo="Imagem de capa — card e compartilhamento"
+              ajuda="É a imagem do card na listagem e a que aparece ao compartilhar no WhatsApp e no Facebook. Recortada em 16:9 para a grade de cards ficar alinhada. Sem ela, o site gera uma ilustração por categoria."
               valor={dados.capa}
               idAlt="campo-capa-alt"
               aoEnviar={(f) => enviarImagem(f, 'capa')}
@@ -524,12 +524,12 @@ function FormArtigo({ artigo, categorias, api, aoSalvar, aoVoltar, avisar }) {
             <hr className="border-0 border-t border-[#eee]" />
 
             <CampoImagem
-              titulo="Imagem do card — da listagem"
-              ajuda="Opcional. Sem ela, o card reaproveita a capa do post. O card recorta em 16:9 para manter a grade alinhada, então uma imagem já nessa proporção não perde nada."
-              valor={dados.capa_card}
-              idAlt="campo-capa-card-alt"
-              aoEnviar={(f) => enviarImagem(f, 'capa_card')}
-              aoMudarAlt={(v) => set('capa_card', { ...dados.capa_card, alt: v })}
+              titulo="Imagem interna — do post"
+              ajuda="Opcional, e independente da capa: outro arquivo, não um recorte dela. Aparece no topo do post, no tamanho original — se for mais baixa, o topo do post fica mais baixo. Sem ela, o post reaproveita a capa."
+              valor={dados.capa_interna}
+              idAlt="campo-capa-interna-alt"
+              aoEnviar={(f) => enviarImagem(f, 'capa_interna')}
+              aoMudarAlt={(v) => set('capa_interna', { ...dados.capa_interna, alt: v })}
             />
           </div>
 

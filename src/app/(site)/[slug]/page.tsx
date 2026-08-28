@@ -65,6 +65,7 @@ export default async function PaginaArtigo(
 
   const url = `${SITE}/${artigo.slug}`;
   const descricao = artigo.seo?.descricao || artigo.resumo || resumoDoCorpo(artigo.corpo);
+  const imagemDoPost = artigo.capaInterna ?? artigo.capa;
 
   const blogPosting = {
     '@context': 'https://schema.org',
@@ -134,13 +135,15 @@ export default async function PaginaArtigo(
           </p>
         </header>
 
-        {artigo.capa && (
+        {/* Imagem da página do post: arquivo próprio, exibido no tamanho
+            original. Sem ela, cai na capa — que é a imagem do card. */}
+        {imagemDoPost && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={artigo.capa.url}
-            alt={artigo.capa.alt ?? ''}
-            width={artigo.capa.largura ?? 1200}
-            height={artigo.capa.altura ?? 675}
+            src={imagemDoPost.url}
+            alt={imagemDoPost.alt ?? ''}
+            width={imagemDoPost.largura ?? 1200}
+            height={imagemDoPost.altura ?? 675}
             fetchPriority="high"
             decoding="async"
             className="w-full rounded mb-8 border border-borda"

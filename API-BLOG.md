@@ -75,17 +75,17 @@ expô-la.
   "categoria": "Tecnologia",                 // deve existir em /blog/categorias
   "autor": "Predialnet",
   "corpo": "<p>Primeiro parágrafo...</p>",   // HTML sanitizado — ver 2.3
-  "capa": {
+  "capa": {                                  // imagem do card e do compartilhamento, 16:9
     "url": "https://appgw.predialnet.com.br/blog/midia/wifi6.jpg",
     "alt": "Roteador Wi-Fi 6 sobre uma mesa",
     "largura": 1200,
     "altura": 675
   },
-  "capa_card": {                             // OPCIONAL — imagem própria do card, 16:9. Ver 2.4
-    "url": "https://appgw.predialnet.com.br/blog/midia/wifi6-card.jpg",
+  "capa_interna": {                          // OPCIONAL — imagem do post, arquivo próprio. Ver 2.4
+    "url": "https://appgw.predialnet.com.br/blog/midia/wifi6-interna.jpg",
     "alt": "Roteador Wi-Fi 6 sobre uma mesa",
     "largura": 1200,
-    "altura": 675
+    "altura": 420
   },
   "destaque": true,                          // aparece no hero do blog. Só um por vez.
   "status": "publicado",                     // rascunho | publicado | arquivado
@@ -106,7 +106,7 @@ expô-la.
 `capa` é fortemente recomendada — sem ela o blog gera uma capa ilustrada por
 categoria, mas o compartilhamento em redes sociais fica sem imagem própria.
 
-`capa_card` é opcional e **nunca obrigatória**: sem ela o card cai na `capa`.
+`capa_interna` é opcional e **nunca obrigatória**: sem ela o post usa a `capa`.
 
 ### 2.2 Categoria
 
@@ -143,27 +143,31 @@ O corpo vem como **HTML**, e é inserido na página sem reprocessamento. Por iss
 
 ### 2.4 As duas imagens
 
-O artigo tem **duas** imagens, com papéis diferentes:
+O artigo tem **duas imagens independentes** — dois arquivos enviados
+separadamente pelo editor, **não** dois recortes do mesmo arquivo:
 
-| Campo | Onde aparece | Proporção |
+| Campo | Onde aparece | Como é exibida |
 |---|---|---|
-| `capa` | Topo da página do post e imagem de compartilhamento (Open Graph) | **livre** — sai no tamanho original |
-| `capa_card` | Card na listagem e nas páginas de categoria | 16:9 — recortado |
+| `capa` | Card na listagem, páginas de categoria e compartilhamento em redes (Open Graph) | recortada em 16:9 |
+| `capa_interna` | Topo da página do post | **no tamanho original**, sem recorte |
 
-A diferença de tratamento é proposital. O post exibe a `capa` **no tamanho que
-ela tiver**: uma imagem mais baixa deixa o topo do post mais baixo, sem recorte.
-Já o card recorta em 16:9, porque numa grade imagens de alturas diferentes
-desalinham os cards.
+Por que dois arquivos e não um recortado de dois jeitos:
 
-Por isso as duas imagens: a do post pode ser uma faixa baixa, e o card ganha um
-arquivo próprio já enquadrado, em vez de um recorte automático que corta o topo
-e a base do assunto.
+- O **card** vive numa grade. Alturas diferentes desalinham os cards entre si,
+  então ele recorta em 16:9 — e um recorte automático corta o topo e a base do
+  assunto de qualquer imagem que não seja 16:9.
+- O **post** exibe uma imagem só, que não precisa alinhar com nada. Ela sai no
+  tamanho que tiver: costuma ser uma faixa mais baixa que a do card, para não
+  empurrar o texto para baixo da dobra.
 
-**Para o backend, `capa_card` é só mais um campo igual a `capa`:** mesmo
+São enquadramentos incompatíveis. Com um arquivo só, um dos dois sempre sai
+errado.
+
+**Para o backend, `capa_interna` é só mais um campo igual a `capa`:** mesmo
 formato (`url`, `alt`, `largura`, `altura`), mesmo endpoint de upload
 (`POST /blog/admin/upload`), aceito em `POST` e `PUT` de artigo e devolvido
-em todas as leituras. Nenhuma validação nova é necessária — se vier ausente ou
-`null`, o blog usa a `capa`.
+em todas as leituras. Nenhuma validação nova — se vier ausente ou `null`, o
+post usa a `capa`, que é o comportamento de hoje.
 
 ---
 

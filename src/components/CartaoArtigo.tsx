@@ -24,11 +24,12 @@ const GRADIENTE: Record<string, [string, string]> = {
  * O selo de categoria sobe de camada (z-10) para continuar clicável por cima
  * da área esticada; é o único destino diferente dentro do card.
  *
- * A imagem é a `capaCard` quando existe, e cai na `capa` do post quando não.
+ * A imagem aqui é a `capa` — o arquivo feito para o card e para o
+ * compartilhamento em redes. A página do post usa outra imagem, a
+ * `capaInterna`; são dois arquivos independentes, não dois recortes do mesmo.
  *
- * Aqui a proporção é fixa de propósito, ao contrário da página do post: numa
- * grade, imagens de alturas diferentes deixam os cards desalinhados. Quem
- * respeita o tamanho original do arquivo é o post — ver [slug]/page.tsx.
+ * A proporção é fixa de propósito, ao contrário da página do post: numa grade,
+ * imagens de alturas diferentes deixam os cards desalinhados.
  *
  * No destaque a imagem ocupa metade da linha e acompanha a altura do texto,
  * então lá o recorte fixo sai do caminho (md:aspect-auto).
@@ -40,7 +41,7 @@ export default function CartaoArtigo({
   artigo: Artigo;
   destaque?: boolean;
 }) {
-  const imagem = artigo.capaCard ?? artigo.capa;
+  const imagem = artigo.capa;
   // 16:9 em toda parte; só o destaque solta a proporção no desktop, onde a
   // imagem divide a linha com o texto e acompanha a altura dele.
   const proporcao = `aspect-[16/9] ${destaque ? 'md:aspect-auto md:h-full' : ''}`;
