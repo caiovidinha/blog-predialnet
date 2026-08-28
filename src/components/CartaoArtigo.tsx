@@ -23,6 +23,15 @@ const GRADIENTE: Record<string, [string, string]> = {
  *
  * O selo de categoria sobe de camada (z-10) para continuar clicável por cima
  * da área esticada; é o único destino diferente dentro do card.
+ *
+ * A imagem é a `capaCard` quando existe, e cai na `capa` do post quando não.
+ *
+ * Aqui a proporção é fixa de propósito, ao contrário da página do post: numa
+ * grade, imagens de alturas diferentes deixam os cards desalinhados. Quem
+ * respeita o tamanho original do arquivo é o post — ver [slug]/page.tsx.
+ *
+ * No destaque a imagem ocupa metade da linha e acompanha a altura do texto,
+ * então lá o recorte fixo sai do caminho (md:aspect-auto).
  */
 export default function CartaoArtigo({
   artigo,
@@ -31,6 +40,10 @@ export default function CartaoArtigo({
   artigo: Artigo;
   destaque?: boolean;
 }) {
+  const imagem = artigo.capaCard ?? artigo.capa;
+  // 16:9 em toda parte; só o destaque solta a proporção no desktop, onde a
+  // imagem divide a linha com o texto e acompanha a altura dele.
+  const proporcao = `aspect-[16/9] ${destaque ? 'md:aspect-auto md:h-full' : ''}`;
   const cores = GRADIENTE[artigo.categoriaSlug] ?? ['#8a0005', '#d20606'];
   const gradId = `g-${artigo.slug}`;
 
@@ -43,19 +56,19 @@ export default function CartaoArtigo({
       <div
         className={`block relative overflow-hidden bg-chapa-card ${destaque ? 'md:w-1/2 shrink-0' : ''}`}
       >
-        {artigo.capa ? (
+        {imagem ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={artigo.capa.url}
+            src={imagem.url}
             alt=""
-            width={artigo.capa.largura ?? 1200}
-            height={artigo.capa.altura ?? 675}
+            width={imagem.largura ?? 1200}
+            height={imagem.altura ?? 675}
             loading="lazy"
             decoding="async"
-            className="w-full h-full object-cover aspect-[16/9] group-hover:scale-[1.02] transition-transform duration-300"
+            className={`w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300 ${proporcao}`}
           />
         ) : (
-          <svg viewBox="0 0 640 360" className="w-full h-full aspect-[16/9] block" aria-hidden="true">
+          <svg viewBox="0 0 640 360" className={`w-full h-full block ${proporcao}`} aria-hidden="true">
             <defs>
               <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stopColor={cores[0]} />

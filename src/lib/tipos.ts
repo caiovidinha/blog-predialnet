@@ -25,6 +25,8 @@ export interface ArtigoApi {
   autor: string;
   corpo: string;
   capa: Capa | null;
+  /** Imagem própria do card na listagem. Opcional: sem ela, o card usa `capa`. */
+  capa_card?: Capa | null;
   destaque: boolean;
   status: StatusArtigo;
   publicado_em: string;
@@ -45,6 +47,7 @@ export interface Artigo {
   autor: string;
   corpo: string;
   capa: Capa | null;
+  capaCard: Capa | null;
   destaque: boolean;
   status: StatusArtigo;
   publicadoEm: string;

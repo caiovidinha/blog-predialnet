@@ -26,6 +26,7 @@ que fazer.
 | Autenticação (login, refresh, logout) | **Não** |
 | Endpoints do painel (CRUD, upload, preview) | Quase nada — só um campo de resposta |
 | **Chamar o blog ao publicar** | **SIM — é novo, e é o mais importante** |
+| Campo `capa_card` no artigo | **SIM** — novo, opcional |
 | CORS | **SIM** — nova origem |
 | Publicação agendada | **SIM** — precisa de cron |
 
@@ -157,6 +158,33 @@ seguinte (até 5 min de atraso) — tolerável, mas não é o combinado.
 
 ---
 
+## 3.1 NOVO: campo `capa_card` no artigo
+
+O post e o card querem enquadramentos diferentes. O post exibe a `capa` no
+tamanho original — pode ser uma faixa baixa —, enquanto o card recorta em 16:9
+para manter a grade alinhada. Com uma imagem só, um dos dois sempre sai errado.
+
+```diff
+  "capa":      { "url": "...", "alt": "...", "largura": 1200, "altura": 675 },
++ "capa_card": { "url": "...", "alt": "...", "largura": 1200, "altura": 675 },
+```
+
+É o **mesmo formato** da `capa` e usa o **mesmo** `POST /blog/admin/upload`.
+O que precisa mudar:
+
+- [ ] Coluna nova na tabela `artigos` (nullable)
+- [ ] Aceitar `capa_card` no `POST` e no `PUT` de artigo
+- [ ] Devolver `capa_card` em todas as leituras (público e admin)
+
+**Opcional e sem validação nova.** Ausente ou `null`, o blog usa a `capa` —
+é exatamente o comportamento de hoje, então nada quebra enquanto não existir.
+
+> O painel **já envia** `capa_card`. Se a API rejeitar campos desconhecidos
+> com 422, o salvamento quebra — nesse caso, priorizem aceitar o campo (ainda
+> que ignorando) antes de persistir.
+
+---
+
 ## 4. Um campo de resposta renomeado
 
 `POST /blog/admin/artigos/:id/publicar`
@@ -204,6 +232,7 @@ Se já começaram:
 - [ ] Combinar o `REVALIDATE_SECRET` conosco
 - [ ] Chamar o webhook em: publicar, editar publicado, arquivar
 - [ ] Cron para artigos agendados
+- [ ] Campo `capa_card` no artigo (item 3.1)
 - [ ] Renomear `rebuild_disparado` → `revalidado` (cosmético)
 
 Nada além disso. Os endpoints de leitura, o modelo de dados e a autenticação

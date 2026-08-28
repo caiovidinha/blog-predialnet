@@ -81,6 +81,12 @@ expô-la.
     "largura": 1200,
     "altura": 675
   },
+  "capa_card": {                             // OPCIONAL — imagem própria do card, 16:9. Ver 2.4
+    "url": "https://appgw.predialnet.com.br/blog/midia/wifi6-card.jpg",
+    "alt": "Roteador Wi-Fi 6 sobre uma mesa",
+    "largura": 1200,
+    "altura": 675
+  },
   "destaque": true,                          // aparece no hero do blog. Só um por vez.
   "status": "publicado",                     // rascunho | publicado | arquivado
   "publicado_em": "2026-08-12T09:00:00-03:00",
@@ -99,6 +105,8 @@ expô-la.
 `corpo`, `publicado_em`.
 `capa` é fortemente recomendada — sem ela o blog gera uma capa ilustrada por
 categoria, mas o compartilhamento em redes sociais fica sem imagem própria.
+
+`capa_card` é opcional e **nunca obrigatória**: sem ela o card cai na `capa`.
 
 ### 2.2 Categoria
 
@@ -132,6 +140,30 @@ O corpo vem como **HTML**, e é inserido na página sem reprocessamento. Por iss
 > Um XSS armazenado aqui seria servido em `blog.predialnet.com.br`, com acesso
 > ao `sessionStorage` desse subdomínio — inclusive à sessão de quem estiver
 > logado no painel. A sanitização no servidor não é opcional.
+
+### 2.4 As duas imagens
+
+O artigo tem **duas** imagens, com papéis diferentes:
+
+| Campo | Onde aparece | Proporção |
+|---|---|---|
+| `capa` | Topo da página do post e imagem de compartilhamento (Open Graph) | **livre** — sai no tamanho original |
+| `capa_card` | Card na listagem e nas páginas de categoria | 16:9 — recortado |
+
+A diferença de tratamento é proposital. O post exibe a `capa` **no tamanho que
+ela tiver**: uma imagem mais baixa deixa o topo do post mais baixo, sem recorte.
+Já o card recorta em 16:9, porque numa grade imagens de alturas diferentes
+desalinham os cards.
+
+Por isso as duas imagens: a do post pode ser uma faixa baixa, e o card ganha um
+arquivo próprio já enquadrado, em vez de um recorte automático que corta o topo
+e a base do assunto.
+
+**Para o backend, `capa_card` é só mais um campo igual a `capa`:** mesmo
+formato (`url`, `alt`, `largura`, `altura`), mesmo endpoint de upload
+(`POST /blog/admin/upload`), aceito em `POST` e `PUT` de artigo e devolvido
+em todas as leituras. Nenhuma validação nova é necessária — se vier ausente ou
+`null`, o blog usa a `capa`.
 
 ---
 

@@ -65,6 +65,7 @@ function normalizar(a: ArtigoApi): Artigo {
     autor: a.autor || 'Predialnet',
     corpo,
     capa: a.capa ?? null,
+    capaCard: a.capa_card ?? null,
     destaque: !!a.destaque,
     status: a.status ?? 'publicado',
     publicadoEm: a.publicado_em,

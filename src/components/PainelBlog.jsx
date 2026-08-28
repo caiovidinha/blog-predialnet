@@ -31,6 +31,7 @@ const vazio = () => ({
   autor: 'Predialnet',
   corpo: '',
   capa: null,
+  capa_card: null,
   destaque: false,
   status: 'rascunho',
   publicado_em: null,
@@ -157,6 +158,31 @@ const BOTOES = [
   { cmd: 'formatBlock', valor: 'p', rotulo: '¶', titulo: 'Parágrafo normal' },
 ];
 
+/**
+ * Blocos que aceitam alinhamento. Todos estão na allowlist de tags da API
+ * (API-BLOG.md §2.3) — o alinhamento vai como `style="text-align:…"` no
+ * próprio bloco, e não num <div> extra, que o sanitizador removeria.
+ */
+const BLOCOS_ALINHAVEIS = 'p,h2,h3,h4,li,blockquote,figcaption,td,th';
+
+const ALINHAMENTOS = [
+  { valor: 'left', titulo: 'Alinhar à esquerda', linhas: [[1, 15], [1, 10], [1, 13], [1, 8]] },
+  { valor: 'center', titulo: 'Centralizar', linhas: [[1, 15], [3, 13], [2, 14], [4, 12]] },
+  { valor: 'right', titulo: 'Alinhar à direita', linhas: [[1, 15], [6, 15], [3, 15], [8, 15]] },
+  { valor: 'justify', titulo: 'Justificar', linhas: [[1, 15], [1, 15], [1, 15], [1, 15]] },
+];
+
+function IconeAlinhar({ linhas }) {
+  return (
+    <svg viewBox="0 0 16 13" className="w-3.5 h-3" fill="none" stroke="currentColor"
+      strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+      {linhas.map(([x1, x2], i) => (
+        <line key={i} x1={x1} x2={x2} y1={2 + i * 3} y2={2 + i * 3} />
+      ))}
+    </svg>
+  );
+}
+
 function Editor({ valor, aoMudar }) {
   const ref = useRef(null);
   const inicializado = useRef(false);
@@ -179,6 +205,40 @@ function Editor({ valor, aoMudar }) {
     aoMudar(ref.current.innerHTML);
   };
 
+  /**
+   * Alinha os blocos tocados pela seleção. Escreve o style no próprio
+   * parágrafo em vez de usar execCommand('justifyCenter'), que envolveria o
+   * texto num <div> — tag fora da allowlist, que a API descartaria.
+   */
+  const alinhar = (valorAlinhamento) => {
+    const raiz = ref.current;
+    if (!raiz) return;
+
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount) return;
+
+    const todos = [...raiz.querySelectorAll(BLOCOS_ALINHAVEIS)];
+    let alvos = todos.filter((b) => sel.containsNode(b, true));
+
+    // Cursor sem seleção: containsNode não pega, então sobe pelos pais.
+    if (!alvos.length) {
+      let n = sel.getRangeAt(0).startContainer;
+      if (n.nodeType === 3) n = n.parentNode;
+      while (n && n !== raiz && !todos.includes(n)) n = n.parentNode;
+      if (n && n !== raiz) alvos = [n];
+    }
+    if (!alvos.length) return;
+
+    for (const bloco of alvos) {
+      // 'left' é o padrão: remove a regra em vez de gravá-la, para não sujar
+      // o HTML publicado com styles que não mudam nada.
+      if (valorAlinhamento === 'left') bloco.style.removeProperty('text-align');
+      else bloco.style.textAlign = valorAlinhamento;
+      if (!bloco.getAttribute('style')) bloco.removeAttribute('style');
+    }
+    aoMudar(raiz.innerHTML);
+  };
+
   const inserirLink = () => {
     const url = window.prompt('Endereço do link (https://…)');
     if (!url) return;
@@ -197,6 +257,7 @@ function Editor({ valor, aoMudar }) {
         {BOTOES.map((b, i) => (
           <button
             key={i} type="button" title={b.titulo} onClick={() => comando(b)}
+            onMouseDown={(e) => e.preventDefault()}
             className={`px-2.5 py-1.5 text-xs rounded-sm border border-[#dcdcdc] bg-white hover:border-[#8a0005] hover:text-[#8a0005] transition-colors ${b.classe || ''}`}
           >
             {b.rotulo}
@@ -204,10 +265,24 @@ function Editor({ valor, aoMudar }) {
         ))}
         <button
           type="button" title="Inserir link" onClick={inserirLink}
+          onMouseDown={(e) => e.preventDefault()}
           className="px-2.5 py-1.5 text-xs rounded-sm border border-[#dcdcdc] bg-white hover:border-[#8a0005] hover:text-[#8a0005] transition-colors"
         >
           🔗 Link
         </button>
+
+        <span aria-hidden="true" className="w-px self-stretch my-0.5 bg-[#dcdcdc] mx-1" />
+
+        {ALINHAMENTOS.map((a) => (
+          <button
+            key={a.valor} type="button" title={a.titulo} aria-label={a.titulo}
+            onClick={() => alinhar(a.valor)}
+            onMouseDown={(e) => e.preventDefault()}
+            className="px-2.5 py-1.5 rounded-sm border border-[#dcdcdc] bg-white text-[#3d3838] hover:border-[#8a0005] hover:text-[#8a0005] transition-colors"
+          >
+            <IconeAlinhar linhas={a.linhas} />
+          </button>
+        ))}
       </div>
 
       <div
@@ -254,6 +329,37 @@ function Campo({ label, erro, children, dica, id }) {
       {children}
       {dica && !erro && <span className="text-xs text-[#8b807b]">{dica}</span>}
       {erro && <span className="text-xs text-[#8a0005]">{erro}</span>}
+    </div>
+  );
+}
+
+/** Uma imagem do artigo: prévia, upload e texto alternativo. */
+function CampoImagem({ titulo, ajuda, valor, idAlt, aoEnviar, aoMudarAlt }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <span className="text-sm text-[#3d3838]">{titulo}</span>
+
+      {valor?.url && (
+        <img src={valor.url} alt="" className="w-full rounded-sm border border-[#eee]" />
+      )}
+
+      <input
+        type="file" accept="image/jpeg,image/png,image/webp,image/avif"
+        onChange={(e) => aoEnviar(e.target.files?.[0])}
+        className="text-xs file:mr-2 file:py-2 file:px-3 file:rounded-sm file:border file:border-[#dcdcdc] file:bg-white file:text-xs"
+      />
+
+      {valor?.url ? (
+        <Campo label="Texto alternativo" id={idAlt} dica="Descreva a imagem para leitores de tela e para o Google">
+          <input
+            id={idAlt} value={valor.alt || ''}
+            onChange={(e) => aoMudarAlt(e.target.value)}
+            className={inputCls}
+          />
+        </Campo>
+      ) : (
+        <p className="text-xs text-[#8b807b]">{ajuda}</p>
+      )}
     </div>
   );
 }
@@ -315,7 +421,7 @@ function FormArtigo({ artigo, categorias, api, aoSalvar, aoVoltar, avisar }) {
     }
   };
 
-  const enviarCapa = async (arquivo) => {
+  const enviarImagem = async (arquivo, campo) => {
     if (!arquivo) return;
     if (arquivo.size > 8 * 1024 * 1024) {
       avisar('A imagem passa de 8 MB.', 'erro');
@@ -325,7 +431,7 @@ function FormArtigo({ artigo, categorias, api, aoSalvar, aoVoltar, avisar }) {
     fd.append('arquivo', arquivo);
     try {
       const r = await api('/blog/admin/upload', { method: 'POST', body: fd });
-      set('capa', { url: r.url, alt: dados.capa?.alt || '', largura: r.largura, altura: r.altura });
+      set(campo, { url: r.url, alt: dados[campo]?.alt || '', largura: r.largura, altura: r.altura });
       avisar('Imagem enviada.', 'ok');
     } catch (e) {
       avisar(e.message, 'erro');
@@ -405,31 +511,26 @@ function FormArtigo({ artigo, categorias, api, aoSalvar, aoVoltar, avisar }) {
             </label>
           </div>
 
-          <div className="bg-white border border-[#dcdcdc] rounded p-4 flex flex-col gap-3">
-            <span className="text-sm text-[#3d3838]">Imagem de capa</span>
-            {dados.capa?.url && (
-              <img src={dados.capa.url} alt="" className="w-full rounded-sm border border-[#eee]" />
-            )}
-            <input
-              type="file" accept="image/jpeg,image/png,image/webp,image/avif"
-              onChange={(e) => enviarCapa(e.target.files?.[0])}
-              className="text-xs file:mr-2 file:py-2 file:px-3 file:rounded-sm file:border file:border-[#dcdcdc] file:bg-white file:text-xs"
+          <div className="bg-white border border-[#dcdcdc] rounded p-4 flex flex-col gap-5">
+            <CampoImagem
+              titulo="Imagem de capa — do post"
+              ajuda="Aparece no tamanho original: se a imagem for mais baixa, o topo do post fica mais baixo. Sem capa, o site gera uma ilustração por categoria — mas o compartilhamento em redes fica sem imagem própria."
+              valor={dados.capa}
+              idAlt="campo-capa-alt"
+              aoEnviar={(f) => enviarImagem(f, 'capa')}
+              aoMudarAlt={(v) => set('capa', { ...dados.capa, alt: v })}
             />
-            {dados.capa?.url && (
-              <Campo label="Texto alternativo" id="campo-capa-alt" dica="Descreva a imagem para leitores de tela e para o Google">
-                <input
-                  id="campo-capa-alt" value={dados.capa.alt || ''}
-                  onChange={(e) => set('capa', { ...dados.capa, alt: e.target.value })}
-                  className={inputCls}
-                />
-              </Campo>
-            )}
-            {!dados.capa?.url && (
-              <p className="text-xs text-[#8b807b]">
-                Sem capa, o site gera uma ilustração por categoria — mas o compartilhamento
-                em redes fica sem imagem própria.
-              </p>
-            )}
+
+            <hr className="border-0 border-t border-[#eee]" />
+
+            <CampoImagem
+              titulo="Imagem do card — da listagem"
+              ajuda="Opcional. Sem ela, o card reaproveita a capa do post. O card recorta em 16:9 para manter a grade alinhada, então uma imagem já nessa proporção não perde nada."
+              valor={dados.capa_card}
+              idAlt="campo-capa-card-alt"
+              aoEnviar={(f) => enviarImagem(f, 'capa_card')}
+              aoMudarAlt={(v) => set('capa_card', { ...dados.capa_card, alt: v })}
+            />
           </div>
 
           <details className="bg-white border border-[#dcdcdc] rounded p-4">
@@ -591,7 +692,9 @@ export default function PainelBlog() {
     setCarregando(true);
     try {
       const [a, c] = await Promise.all([
-        api(`/blog/admin/artigos?status=${filtro}&busca=${encodeURIComponent(busca)}&por_pagina=100`),
+        // corpo=true é obrigatório: sem ele a API devolve o artigo SEM o texto
+        // (ver API-BLOG.md §3), o editor abriria vazio e salvar apagaria o post.
+        api(`/blog/admin/artigos?status=${filtro}&busca=${encodeURIComponent(busca)}&por_pagina=100&corpo=true`),
         api('/blog/categorias').catch(() => ({ categorias: [] })),
       ]);
       setArtigos(a.artigos || []);
@@ -652,7 +755,16 @@ export default function PainelBlog() {
           artigos={artigos} carregando={carregando}
           filtro={filtro} setFiltro={setFiltro} busca={busca} setBusca={setBusca}
           aoNovo={() => { setEditando(vazio()); setTela('editor'); }}
-          aoEditar={(a) => { setEditando({ ...vazio(), ...a }); setTela('editor'); }}
+          aoEditar={(a) => {
+            // Se o corpo não veio, abrir o editor vazio faria um "salvar"
+            // sobrescrever o artigo com texto em branco. Melhor recusar.
+            if (typeof a.corpo !== 'string') {
+              avisar('Não consegui carregar o texto deste artigo. Recarregue a página antes de editar.', 'erro');
+              return;
+            }
+            setEditando({ ...vazio(), ...a });
+            setTela('editor');
+          }}
           aoExcluir={excluir}
         />
       ) : (
