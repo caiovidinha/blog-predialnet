@@ -4,9 +4,9 @@
   "private": true,
   "description": "Blog da Predialnet — Next.js com ISR, publicado em blog.predialnet.com.br",
   "scripts": {
-    "dev": "next dev -p 3100",
+    "dev": "next dev -p 3001",
     "build": "next build",
-    "start": "next start -p 3100",
+    "start": "next start -p 3001",
     "lint": "next lint"
   },
   "dependencies": {

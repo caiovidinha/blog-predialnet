@@ -228,6 +228,36 @@ function Editor({ valor, aoMudar }) {
 
 /* ══════════════════════════ formulário do artigo ══════════════════════════ */
 
+const inputCls =
+  'px-3 py-2.5 border border-[#dcdcdc] rounded-sm font-light text-sm focus:outline-none focus:ring-2 focus:ring-[#8a0005] w-full';
+
+/**
+ * Um campo do formulário.
+ *
+ * Fica FORA de FormArtigo de propósito. Definida dentro, seria uma função nova
+ * a cada render — para o React, um tipo de componente diferente — e o input
+ * era desmontado e remontado a cada tecla, perdendo o foco no 1º caractere.
+ *
+ * E o rótulo só vira <label> quando existe um id para amarrar. Antes o <label>
+ * envolvia tudo sem "for": um label sem "for" adota o primeiro controle que
+ * encontra dentro, e no campo de conteúdo isso era o botão "B" da barra do
+ * editor — clicar para escrever mandava o foco (e o clique) para o negrito.
+ */
+function Campo({ label, erro, children, dica, id }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      {id ? (
+        <label htmlFor={id} className="text-sm text-[#3d3838]">{label}</label>
+      ) : (
+        <span className="text-sm text-[#3d3838]">{label}</span>
+      )}
+      {children}
+      {dica && !erro && <span className="text-xs text-[#8b807b]">{dica}</span>}
+      {erro && <span className="text-xs text-[#8a0005]">{erro}</span>}
+    </div>
+  );
+}
+
 function FormArtigo({ artigo, categorias, api, aoSalvar, aoVoltar, avisar }) {
   const [dados, setDados] = useState(artigo);
   const [salvando, setSalvando] = useState(false);
@@ -302,18 +332,6 @@ function FormArtigo({ artigo, categorias, api, aoSalvar, aoVoltar, avisar }) {
     }
   };
 
-  const Campo = ({ label, erro, children, dica }) => (
-    <label className="flex flex-col gap-1.5">
-      <span className="text-sm text-[#3d3838]">{label}</span>
-      {children}
-      {dica && !erro && <span className="text-xs text-[#8b807b]">{dica}</span>}
-      {erro && <span className="text-xs text-[#8a0005]">{erro}</span>}
-    </label>
-  );
-
-  const inputCls =
-    'px-3 py-2.5 border border-[#dcdcdc] rounded-sm font-light text-sm focus:outline-none focus:ring-2 focus:ring-[#8a0005] w-full';
-
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -336,16 +354,16 @@ function FormArtigo({ artigo, categorias, api, aoSalvar, aoVoltar, avisar }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-5 items-start">
         <div className="flex flex-col gap-4">
-          <Campo label="Título" erro={erros.titulo}>
+          <Campo label="Título" erro={erros.titulo} id="campo-titulo">
             <input
-              value={dados.titulo} onChange={(e) => mudarTitulo(e.target.value)}
+              id="campo-titulo" value={dados.titulo} onChange={(e) => mudarTitulo(e.target.value)}
               className={`${inputCls} text-lg`} placeholder="Wi-Fi 6 vale a pena?"
             />
           </Campo>
 
-          <Campo label="Resumo" erro={erros.resumo} dica={`${dados.resumo.length}/200 — aparece no card e na busca do Google`}>
+          <Campo label="Resumo" id="campo-resumo" erro={erros.resumo} dica={`${dados.resumo.length}/200 — aparece no card e na busca do Google`}>
             <textarea
-              value={dados.resumo} onChange={(e) => set('resumo', e.target.value)}
+              id="campo-resumo" value={dados.resumo} onChange={(e) => set('resumo', e.target.value)}
               rows={2} maxLength={220} className={inputCls}
             />
           </Campo>
@@ -357,24 +375,24 @@ function FormArtigo({ artigo, categorias, api, aoSalvar, aoVoltar, avisar }) {
 
         <div className="flex flex-col gap-4">
           <div className="bg-white border border-[#dcdcdc] rounded p-4 flex flex-col gap-4">
-            <Campo label="Endereço (slug)" erro={erros.slug} dica={`/blog/${dados.slug || '…'}`}>
+            <Campo label="Endereço (slug)" id="campo-slug" erro={erros.slug} dica={`/blog/${dados.slug || '…'}`}>
               <input
-                value={dados.slug}
+                id="campo-slug" value={dados.slug}
                 onChange={(e) => { setSlugTocado(true); set('slug', slugify(e.target.value)); }}
                 className={inputCls}
               />
             </Campo>
 
-            <Campo label="Categoria">
-              <select value={dados.categoria} onChange={(e) => set('categoria', e.target.value)} className={inputCls}>
+            <Campo label="Categoria" id="campo-categoria">
+              <select id="campo-categoria" value={dados.categoria} onChange={(e) => set('categoria', e.target.value)} className={inputCls}>
                 {(categorias.length ? categorias.map((c) => c.nome) : CATEGORIAS_PADRAO).map((n) => (
                   <option key={n} value={n}>{n}</option>
                 ))}
               </select>
             </Campo>
 
-            <Campo label="Autor">
-              <input value={dados.autor} onChange={(e) => set('autor', e.target.value)} className={inputCls} />
+            <Campo label="Autor" id="campo-autor">
+              <input id="campo-autor" value={dados.autor} onChange={(e) => set('autor', e.target.value)} className={inputCls} />
             </Campo>
 
             <label className="flex items-center gap-2.5 text-sm cursor-pointer">
@@ -398,9 +416,9 @@ function FormArtigo({ artigo, categorias, api, aoSalvar, aoVoltar, avisar }) {
               className="text-xs file:mr-2 file:py-2 file:px-3 file:rounded-sm file:border file:border-[#dcdcdc] file:bg-white file:text-xs"
             />
             {dados.capa?.url && (
-              <Campo label="Texto alternativo" dica="Descreva a imagem para leitores de tela e para o Google">
+              <Campo label="Texto alternativo" id="campo-capa-alt" dica="Descreva a imagem para leitores de tela e para o Google">
                 <input
-                  value={dados.capa.alt || ''}
+                  id="campo-capa-alt" value={dados.capa.alt || ''}
                   onChange={(e) => set('capa', { ...dados.capa, alt: e.target.value })}
                   className={inputCls}
                 />
@@ -417,16 +435,16 @@ function FormArtigo({ artigo, categorias, api, aoSalvar, aoVoltar, avisar }) {
           <details className="bg-white border border-[#dcdcdc] rounded p-4">
             <summary className="text-sm cursor-pointer text-[#3d3838]">SEO (opcional)</summary>
             <div className="flex flex-col gap-3 mt-3">
-              <Campo label="Título na busca" dica="Deixe vazio para usar o título do artigo">
+              <Campo label="Título na busca" id="campo-seo-titulo" dica="Deixe vazio para usar o título do artigo">
                 <input
-                  value={dados.seo?.titulo || ''}
+                  id="campo-seo-titulo" value={dados.seo?.titulo || ''}
                   onChange={(e) => set('seo', { ...dados.seo, titulo: e.target.value })}
                   className={inputCls}
                 />
               </Campo>
-              <Campo label="Descrição na busca" dica="Deixe vazio para usar o resumo">
+              <Campo label="Descrição na busca" id="campo-seo-descricao" dica="Deixe vazio para usar o resumo">
                 <textarea
-                  rows={2} value={dados.seo?.descricao || ''}
+                  rows={2} id="campo-seo-descricao" value={dados.seo?.descricao || ''}
                   onChange={(e) => set('seo', { ...dados.seo, descricao: e.target.value })}
                   className={inputCls}
                 />

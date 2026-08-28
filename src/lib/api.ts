@@ -24,7 +24,12 @@ export const TAG_ARTIGOS = 'artigos';
 export const TAG_CATEGORIAS = 'categorias';
 
 /**
- * Conteúdo de exemplo para rodar o blog antes de a API existir.
+ * Conteúdo de exemplo para desenvolvimento.
+ *
+ * Quando ligado, SUBSTITUI a API: nada é buscado na rede. Antes isto era só
+ * fallback de erro, o que deixou de valer quando a API entrou no ar — ela
+ * responde 200 com lista vazia, o catch nunca roda e o blog fica sem nada.
+ *
  * Fica DESLIGADO por padrão: em produção, servir seed no lugar de conteúdo
  * real esconderia uma indisponibilidade em vez de expô-la. Ligue só em
  * desenvolvimento, com USAR_SEED_LOCAL=true no .env.local.
@@ -33,6 +38,14 @@ const USAR_SEED = process.env.USAR_SEED_LOCAL === 'true';
 
 /** Rede de segurança: revalida sozinho a cada 5 min se o webhook falhar. */
 const REVALIDATE_SEGUNDOS = 300;
+
+/** Artigos do seed, normalizados e ordenados como os que vêm da API. */
+function artigosDoSeed(): Artigo[] {
+  return (seed.artigos as ArtigoApi[])
+    .filter((a) => a.status === 'publicado')
+    .map(normalizar)
+    .sort((a, b) => +new Date(b.publicadoEm) - +new Date(a.publicadoEm));
+}
 
 export const slugify = (t: string) =>
   t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -86,6 +99,8 @@ async function buscar<T>(
  * aviso, em vez de derrubar o blog inteiro com um erro 500.
  */
 export async function listarArtigos(): Promise<Artigo[]> {
+  if (USAR_SEED) return artigosDoSeed();
+
   try {
     const todos: ArtigoApi[] = [];
     let pagina = 1;
@@ -107,31 +122,24 @@ export async function listarArtigos(): Promise<Artigo[]> {
       .sort((a, b) => +new Date(b.publicadoEm) - +new Date(a.publicadoEm));
   } catch (e) {
     console.error('[blog] falha ao listar artigos:', (e as Error).message);
-    if (USAR_SEED) {
-      console.warn('[blog] usando seed local — USAR_SEED_LOCAL=true');
-      return (seed.artigos as ArtigoApi[])
-        .filter((a) => a.status === 'publicado')
-        .map(normalizar)
-        .sort((a, b) => +new Date(b.publicadoEm) - +new Date(a.publicadoEm));
-    }
     return [];
   }
 }
 
 export async function buscarArtigo(slug: string): Promise<Artigo | null> {
+  if (USAR_SEED) return artigosDoSeed().find((a) => a.slug === slug) ?? null;
+
   try {
     const a = await buscar<ArtigoApi>(`/blog/artigos/${encodeURIComponent(slug)}`, {}, TAG_ARTIGOS);
     return normalizar(a);
   } catch {
-    if (USAR_SEED) {
-      const a = (seed.artigos as ArtigoApi[]).find((x) => x.slug === slug && x.status === 'publicado');
-      return a ? normalizar(a) : null;
-    }
     return null;
   }
 }
 
 export async function listarCategorias(artigos?: Artigo[]): Promise<Categoria[]> {
+  if (USAR_SEED) return seed.categorias as Categoria[];
+
   try {
     const dados = await buscar<{ categorias: Categoria[] }>('/blog/categorias', {}, TAG_CATEGORIAS);
     if (dados.categorias?.length) return dados.categorias;
