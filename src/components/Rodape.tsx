@@ -1,63 +1,103 @@
-import { SITE_PRINCIPAL } from '@/lib/api';
+import Link from 'next/link';
 
-/** Rodapé — mesma informação legal do site principal, links absolutos. */
+/**
+ * Rodapé — port literal do Footer.astro do site principal.
+ *
+ * Mesma estrutura, mesmas classes, mesmos links, mesma imagem lateral e mesmo
+ * bloco legal. As únicas diferenças são obrigatórias: os links para o site
+ * usam URL absoluta (o blog vive num subdomínio) e "Blog" fica como link
+ * interno.
+ *
+ * Os dados da empresa estão duplicados aqui de propósito — o blog é um projeto
+ * separado e não importa de `site-predialnet`. Se algum dado mudar lá,
+ * atualize aqui também.
+ */
+
+const SITE = process.env.NEXT_PUBLIC_SITE_PRINCIPAL ?? 'https://www.predialnet.com.br';
+
+const EMPRESA = {
+  razaoSocial: 'Predlink Rede de Telecomunicações Ltda.',
+  cnpj: '05.980.171/0001-48',
+  anoFundacao: 1998,
+  enderecoCompleto: 'Rua da Conceição, 188, sala 3108, Centro, Niterói - RJ - CEP: 24020-087',
+};
+
+const linkCls = 'text-[#555] underline md:no-underline hover:text-[#9c0004]';
+
 export default function Rodape() {
-  const ano = new Date().getFullYear();
-
-  const links = [
-    [
-      { texto: 'Planos de internet', href: `${SITE_PRINCIPAL}/#Plans` },
-      { texto: 'Planos de telefonia', href: `${SITE_PRINCIPAL}/telefonia` },
-      { texto: 'Internet para empresas', href: `${SITE_PRINCIPAL}/empresa` },
-      { texto: 'Minha conta', href: 'https://minhaconta.predialnet.com.br' },
-    ],
-    [
-      { texto: 'Sobre a Predialnet', href: `${SITE_PRINCIPAL}/sobre` },
-      { texto: 'Provedor licenciado Anatel', href: `${SITE_PRINCIPAL}/anatel` },
-      { texto: 'Regulamentos e contratos', href: `${SITE_PRINCIPAL}/documentos` },
-      { texto: 'Política de privacidade', href: `${SITE_PRINCIPAL}/politica-de-privacidade` },
-    ],
-  ];
+  const { razaoSocial, cnpj, anoFundacao, enderecoCompleto } = EMPRESA;
 
   return (
-    <footer className="font-sans text-[#3d3838] bg-[#f0f0f0]">
-      <div className="px-6 sm:px-[8%] md:px-[12%] py-10">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          <div className="col-span-2 md:col-span-2">
-            <p className="text-sm font-light text-[#555] max-w-[42ch] leading-relaxed">
-              O blog da Predialnet: conteúdo sobre internet, Wi-Fi e tecnologia
-              para quem quer aproveitar melhor a própria conexão.
-            </p>
-            <a
-              href={SITE_PRINCIPAL}
-              className="inline-block mt-4 py-2.5 px-5 rounded-sm text-xs text-white bg-[#8a0005] hover:opacity-80 transition-opacity"
-            >
-              Conhecer os planos
-            </a>
+    <footer className="font-sans text-[#3d3838]">
+      {/* Área principal do rodapé */}
+      <div className="bg-[#f0f0f0] px-6 sm:px-[8%] md:px-[12%] py-10">
+        <div className="flex flex-col md:flex-row items-start gap-8">
+          {/* Imagem lateral (metade da seção) */}
+          <div className="md:w-1/2 h-auto shrink-0 md:self-stretch">
+            <picture>
+              <source media="(min-width: 768px)" srcSet="/rodape.webp" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/rodape_mobile_b.webp"
+                alt="Central de atendimento Predialnet"
+                width={900}
+                height={244}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover rounded-md md:grayscale"
+              />
+            </picture>
           </div>
 
-          {links.map((coluna, i) => (
-            <div key={i} className="flex flex-col gap-3 text-sm">
-              {coluna.map((l) => (
-                <a key={l.href} href={l.href} className="text-[#555] hover:text-[#9c0004] transition-colors">
-                  {l.texto}
-                </a>
-              ))}
+          {/* Links */}
+          <div className="flex-1 grid grid-cols-2 gap-4 md:gap-6">
+            {/* Coluna 1 */}
+            <div className="flex flex-col gap-4 text-sm text-left md:text-right">
+              <a href="https://minhaconta.predialnet.com.br" target="_blank" rel="noopener noreferrer" className={linkCls}>Minha conta</a>
+              <a href="https://webmail.predialnet.com.br/index.php" target="_blank" rel="noopener noreferrer" className={linkCls}>Webmail</a>
+              <a href={`${SITE}/#Plans`} className={linkCls}>Planos de internet</a>
+              <a href={`${SITE}/#Telefone`} className={linkCls}>Planos de telefonia</a>
+              <a href={`${SITE}/#App`} className={linkCls}>App Minha Predialnet</a>
             </div>
-          ))}
+
+            {/* Coluna 2 */}
+            <div className="flex flex-col gap-4 text-sm text-left md:text-right">
+              <a href={`${SITE}/politica-de-privacidade`} className={linkCls}>Política de Privacidade</a>
+              <a href={`${SITE}/relatorios`} className={linkCls}>Relatórios de Transparência<br />e Igualdade Salarial</a>
+              <a href="https://www.consumidor.gov.br/pages/conteudo/publico/102" target="_blank" rel="noopener noreferrer" className={linkCls}>Código de defesa do consumidor</a>
+              <a href={`${SITE}/documentos`} className={linkCls}>Regulamentos e contratos</a>
+              <a href={`${SITE}/sobre`} className={linkCls}>Sobre a Predialnet<br />e dúvidas frequentes</a>
+              <Link href="/" className={linkCls}>Blog</Link>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="px-6 sm:px-[8%] md:px-[12%]">
+      {/* Barra inferior */}
+      <div className="bg-[#f0f0f0] px-6 sm:px-[8%] md:px-[12%]">
         <hr className="border-t border-[#b0b0b0]" />
-        <div className="py-8 text-xs text-[#555] leading-relaxed">
-          <p>Predlink Rede de Telecomunicações Ltda. CNPJ: 05.980.171/0001-48</p>
-          <p>Rua da Conceição, 188, sala 3108, Centro, Niterói - RJ - CEP: 24020-087</p>
-          <p>
-            Provedor de internet por fibra óptica em Niterói, São Gonçalo, Itaboraí e
-            Rio de Janeiro desde 1998.
-          </p>
-          <p className="mt-1">Todos os direitos reservados. ©{ano}</p>
+
+        <div className="py-10 hidden md:flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="text-xs text-[#555] leading-relaxed">
+            <p>{razaoSocial} CNPJ: {cnpj}</p>
+            <p>{enderecoCompleto}</p>
+            <p>Provedor de internet por fibra óptica em Niterói, São Gonçalo, Itaboraí e Rio de Janeiro desde {anoFundacao}.</p>
+            <p>Todos os direitos reservados. ©2026 &nbsp;·&nbsp; Site desenvolvido por Jump Marketing</p>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-fibra.png" alt="Predialnet Fibra" loading="lazy" decoding="async" className="h-8 object-contain" />
+        </div>
+
+        <div className="pt-5 pb-10 flex md:hidden flex-col md:flex-row items-center justify-between gap-3">
+          <div className="text-[7px] md:text-xs text-[#555] leading-relaxed">
+            <p>
+              {razaoSocial} CNPJ: {cnpj} - {enderecoCompleto} - Provedor de internet por fibra
+              óptica em Niterói, São Gonçalo, Itaboraí e Rio de Janeiro desde {anoFundacao}.
+              Todos os direitos reservados. ©2026 &nbsp;·&nbsp; Site desenvolvido por Jump Marketing
+            </p>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-fibra.png" alt="Predialnet Fibra" loading="lazy" decoding="async" className="hidden md:block h-8 object-contain" />
         </div>
       </div>
     </footer>
