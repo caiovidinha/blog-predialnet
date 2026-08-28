@@ -13,16 +13,26 @@ const normalizar = (t: string) => t.toLowerCase().normalize('NFD').replace(/[̀-
  * apenas filtra o que já está lá. Sem JavaScript, o visitante (e o buscador)
  * ainda vê a lista completa.
  */
-export default function BuscaArtigos({ artigos }: { artigos: Artigo[] }) {
+export default function BuscaArtigos({
+  artigos,
+  destacadoSlug,
+}: {
+  artigos: Artigo[];
+  destacadoSlug?: string;
+}) {
   const [termo, setTermo] = useState('');
+  const t = normalizar(termo.trim());
+  const buscando = t.length > 0;
 
   const filtrados = useMemo(() => {
-    const t = normalizar(termo.trim());
-    if (!t) return artigos;
+    // Sem busca, a grade não repete o artigo que já está em destaque acima.
+    // Buscando, procura em TODOS — senão o destaque seria o único artigo do
+    // blog impossível de encontrar pela busca.
+    if (!buscando) return artigos.filter((a) => a.slug !== destacadoSlug);
     return artigos.filter((a) =>
       normalizar(`${a.titulo} ${a.resumo} ${a.categoria}`).includes(t)
     );
-  }, [artigos, termo]);
+  }, [artigos, t, buscando, destacadoSlug]);
 
   return (
     <div>
@@ -39,7 +49,9 @@ export default function BuscaArtigos({ artigos }: { artigos: Artigo[] }) {
 
       {filtrados.length === 0 ? (
         <p className="text-sm font-light text-tinta-suave py-8 text-center">
-          Nenhum artigo encontrado para essa busca.
+          {buscando
+            ? 'Nenhum artigo encontrado para essa busca.'
+            : 'Por enquanto, só o artigo em destaque acima.'}
         </p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

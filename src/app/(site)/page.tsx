@@ -16,7 +16,6 @@ export default async function Home() {
   const categorias = await listarCategorias(artigos);
   const destaque = pegarDestaque(artigos);
   const populares = maisLidos(artigos, 5);
-  const demais = artigos.filter((a) => a.slug !== destaque?.slug);
 
   return (
     <div className="px-6 sm:px-[8%] md:px-[12%] pt-10 pb-14 font-sans bg-chapa text-tinta">
@@ -60,7 +59,7 @@ export default async function Home() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start">
-            <BuscaArtigos artigos={demais} />
+            <BuscaArtigos artigos={artigos} destacadoSlug={destaque?.slug} />
             <BarraLateral categorias={categorias} populares={populares} />
           </div>
         </>

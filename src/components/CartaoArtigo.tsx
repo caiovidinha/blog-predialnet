@@ -14,6 +14,15 @@ const GRADIENTE: Record<string, [string, string]> = {
  *
  * Sem capa, desenha uma ilustração por categoria em SVG inline — o card nunca
  * fica vazio e não custa uma requisição extra.
+ *
+ * O card inteiro é clicável pelo padrão "stretched link": o link do título
+ * estica um ::after por cima de toda a área. Continua sendo UM link no HTML —
+ * o leitor de tela anuncia o título, não uma caixa sem nome — e o cursor vira
+ * mãozinha sobre o card todo, que é metade da dica de que dá para clicar. A
+ * outra metade é o "Ler artigo" no rodapé do card.
+ *
+ * O selo de categoria sobe de camada (z-10) para continuar clicável por cima
+ * da área esticada; é o único destino diferente dentro do card.
  */
 export default function CartaoArtigo({
   artigo,
@@ -27,14 +36,11 @@ export default function CartaoArtigo({
 
   return (
     <article
-      className={`group flex flex-col bg-white border border-borda rounded overflow-hidden transition-shadow hover:shadow-md ${
+      className={`group relative flex flex-col bg-white border border-borda rounded overflow-hidden transition-shadow hover:shadow-md ${
         destaque ? 'md:flex-row' : ''
       }`}
     >
-      <Link
-        href={`/${artigo.slug}`}
-        tabIndex={-1}
-        aria-hidden="true"
+      <div
         className={`block relative overflow-hidden bg-chapa-card ${destaque ? 'md:w-1/2 shrink-0' : ''}`}
       >
         {artigo.capa ? (
@@ -66,25 +72,31 @@ export default function CartaoArtigo({
             <circle cx="320" cy="300" r="9" fill="#ffffff" fillOpacity="0.9" />
           </svg>
         )}
-      </Link>
+      </div>
 
       <div className={`flex flex-col gap-2 p-5 flex-1 ${destaque ? 'md:justify-center md:p-8' : ''}`}>
         <Link
           href={`/categoria/${artigo.categoriaSlug}`}
-          className="self-start text-[10px] uppercase tracking-widest font-semibold text-marca bg-[#f7e7e7] rounded-full px-3 py-1 hover:bg-[#f0d5d5] transition-colors"
+          className="relative z-10 self-start text-[10px] uppercase tracking-widest font-semibold text-marca bg-[#f7e7e7] rounded-full px-3 py-1 hover:bg-[#f0d5d5] transition-colors"
         >
           {artigo.categoria}
         </Link>
 
         {destaque ? (
           <h2 className="text-xl md:text-2xl leading-tight tracking-[-0.01em] text-tinta">
-            <Link href={`/${artigo.slug}`} className="hover:text-marca transition-colors">
+            <Link
+              href={`/${artigo.slug}`}
+              className="transition-colors group-hover:text-marca after:absolute after:inset-0 after:content-['']"
+            >
               {artigo.titulo}
             </Link>
           </h2>
         ) : (
           <h3 className="text-lg leading-snug tracking-[-0.01em] text-tinta">
-            <Link href={`/${artigo.slug}`} className="hover:text-marca transition-colors">
+            <Link
+              href={`/${artigo.slug}`}
+              className="transition-colors group-hover:text-marca after:absolute after:inset-0 after:content-['']"
+            >
               {artigo.titulo}
             </Link>
           </h3>
@@ -99,6 +111,19 @@ export default function CartaoArtigo({
           <span aria-hidden="true">·</span>
           <span>{artigo.tempoLeitura} min de leitura</span>
         </p>
+
+        <span
+          aria-hidden="true"
+          className="inline-flex items-center gap-1.5 self-start mt-2 text-sm text-marca"
+        >
+          Ler artigo
+          <svg
+            viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8"
+            className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
+          >
+            <path d="M2 8h11M9 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
       </div>
     </article>
   );
