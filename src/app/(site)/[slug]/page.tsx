@@ -110,7 +110,9 @@ export default async function PaginaArtigo(
         </Link>
       </nav>
 
-      <article className="max-w-[760px] mx-auto">
+      {/* 680px ≈ 72 caracteres nesta fonte: dentro da faixa confortável de
+          leitura, e agora é a MESMA borda para título, capa, texto e rodapé. */}
+      <article className="max-w-[680px] mx-auto">
         <header className="mb-6">
           <Link
             href={`/categoria/${artigo.categoriaSlug}`}

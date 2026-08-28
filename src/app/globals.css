@@ -38,13 +38,16 @@ body {
 
 :focus-visible { outline: 2px solid #8a0005; outline-offset: 2px; }
 
-/* ─── Corpo do artigo. O HTML vem da API já sanitizado. ─── */
+/* ─── Corpo do artigo. O HTML vem da API já sanitizado. ───
+   A medida de leitura é a largura da COLUNA do artigo (ver [slug]/page.tsx),
+   não um max-width por parágrafo. Com o cap de 68ch aqui, o texto quebrava
+   ~80px antes da borda da capa — a coluna saía visivelmente torta. */
 .corpo-artigo { font-weight: 300; color: #3d3838; line-height: 1.75; }
 .corpo-artigo > *:first-child { margin-top: 0; }
-.corpo-artigo p { font-size: 1.0625rem; margin: 0 0 1.15rem; max-width: 68ch; }
+.corpo-artigo p { font-size: 1.0625rem; margin: 0 0 1.15rem; }
 .corpo-artigo h2 { font-size: 1.5rem; line-height: 1.25; letter-spacing: -0.015em; margin: 2.5rem 0 0.9rem; font-weight: 400; }
 .corpo-artigo h3 { font-size: 1.2rem; line-height: 1.3; margin: 2rem 0 0.7rem; font-weight: 400; }
-.corpo-artigo ul, .corpo-artigo ol { margin: 0 0 1.15rem; padding-left: 1.4rem; max-width: 68ch; }
+.corpo-artigo ul, .corpo-artigo ol { margin: 0 0 1.15rem; padding-left: 1.4rem; }
 .corpo-artigo li { margin-bottom: 0.5rem; font-size: 1.0625rem; }
 .corpo-artigo li::marker { color: #8a0005; }
 .corpo-artigo a { color: #8a0005; text-decoration: underline; text-underline-offset: 3px; }
