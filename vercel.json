@@ -1,20 +1,27 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "regions": ["gru1"],
-  "headers": [
+  "regions": [
+    "gru1"
+  ],
+  "routes": [
     {
-      "source": "/painel",
-      "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
-      ]
+      "src": "/(.*/)?\\.(env|git|svn|hg|aws|ssh|docker|kube|npmrc|vscode|idea|htaccess|htpasswd)(.*)",
+      "mitigate": {
+        "action": "deny"
+      }
     },
     {
-      "source": "/api/(.*)",
-      "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
-        { "key": "Cache-Control", "value": "no-store" }
-      ]
+      "src": "/(.*)\\.(php[0-9]?|phtml|aspx?|jsp|cgi|sql|bak)(/.*)?",
+      "mitigate": {
+        "action": "deny"
+      }
+    },
+    {
+      "src": "/(wp-admin|wp-content|wp-includes|wp-login|wp-json|wp-config|phpmyadmin|pma|cgi-bin|actuator|boaform)(/.*)?",
+      "mitigate": {
+        "action": "deny"
+      }
     }
   ]
 }
